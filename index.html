@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>استبيان الهيكل الإداري الحالي - إعادة الهيكلة | تكاليف</title>
+    <!-- Bootstrap RTL -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- SheetJS -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <!-- html2canvas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #1e4a3b 0%, #2d6a4e 100%);
+            min-height: 100vh;
+            color: #1e3a3a;
+            padding: 20px;
+        }
+        
+        .main-header {
+            background: linear-gradient(135deg, #0e3b2c 0%, #1b5e3f 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            border-radius: 0 0 50px 50px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border-bottom: 3px solid #52b788;
+        }
+        
+        .company-badge {
+            background: rgba(82, 183, 136, 0.3);
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            display: inline-block;
+            font-weight: 600;
+            border: 1px solid #52b788;
+            color: white;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease;
+            margin-bottom: 2rem;
+            background-color: #f8faf8;
+            border: 1px solid #e4f2e4;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, #1e4a3b 0%, #2d6a4e 100%);
+            color: white;
+            border-radius: 20px 20px 0 0 !important;
+            padding: 1rem 2rem;
+            font-weight: 600;
+            border-bottom: 2px solid #52b788;
+        }
+        
+        .btn-custom {
+            background: #52b788;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 1px solid #1e4a3b;
+        }
+        
+        .btn-custom:hover {
+            background: #2d6a4e;
+            transform: scale(1.05);
+            color: white;
+            box-shadow: 0 5px 20px rgba(82, 183, 136, 0.4);
+        }
+        
+        .btn-excel {
+            background: #1e4a3b;
+            color: white;
+            border: 2px solid #52b788;
+        }
+        
+        .btn-excel:hover {
+            background: #2d6a4e;
+            color: white;
+        }
+        
+        .btn-pdf {
+            background: #4a6b5a;
+            color: white;
+            border: 2px solid #52b788;
+        }
+        
+        .btn-pdf:hover {
+            background: #1e4a3b;
+            color: white;
+        }
+        
+        .form-label {
+            color: #2d6a4e;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-control, .form-select {
+            border: 2px solid #e4f2e4;
+            border-radius: 10px;
+            padding: 0.75rem;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #52b788;
+            box-shadow: 0 0 0 0.2rem rgba(82, 183, 136, 0.25);
+        }
+        
+        .data-entry-section {
+            background: #f0f7f0;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 3px solid #52b788;
+        }
+        
+        .client-info-card {
+            background: linear-gradient(135deg, #f8faf8 0%, #ffffff 100%);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 2px solid #52b788;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+        
+        .client-info-title {
+            color: #1e4a3b;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .client-info-title i {
+            color: #52b788;
+            margin-left: 10px;
+            font-size: 1.5rem;
+        }
+        
+        .required-field::after {
+            content: "*";
+            color: #dc3545;
+            margin-right: 4px;
+        }
+        
+        .footer {
+            background: linear-gradient(135deg, #0e3b2c 0%, #1b5e3f 100%);
+            color: white;
+            padding: 3rem 0 1.5rem;
+            margin-top: 3rem;
+            border-radius: 50px 50px 0 0;
+            border-top: 3px solid #52b788;
+        }
+        
+        .footer-links {
+            color: #e4f2e4;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .footer-links:hover {
+            color: #52b788;
+            padding-right: 5px;
+        }
+        
+        .contact-item {
+            margin-bottom: 10px;
+            color: #e4f2e4;
+        }
+        
+        .contact-item i {
+            color: #52b788;
+            margin-left: 10px;
+            width: 20px;
+        }
+        
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(82, 183, 136, 0.2);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 5px;
+            color: #52b788;
+            transition: all 0.3s ease;
+            border: 1px solid #52b788;
+        }
+        
+        .social-icon:hover {
+            background: #52b788;
+            color: #0e3b2c;
+            transform: translateY(-3px);
+        }
+        
+        .nav-tabs-custom {
+            border-bottom: 3px solid #52b788;
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, #1e4a3b 0%, #2d6a4e 100%);
+            border-radius: 50px;
+            padding: 0.5rem;
+        }
+        
+        .nav-tabs-custom .nav-link {
+            color: white !important;
+            font-weight: 600;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-tabs-custom .nav-link i {
+            color: white;
+        }
+        
+        .nav-tabs-custom .nav-link.active {
+            color: #1e4a3b !important;
+            background: #52b788;
+            border: 2px solid white;
+        }
+        
+        .nav-tabs-custom .nav-link.active i {
+            color: #1e4a3b;
+        }
+        
+        .preview-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            border: 2px solid #52b788;
+            margin-bottom: 1.5rem;
+        }
+        
+        .preview-item {
+            padding: 0.75rem 0;
+            border-bottom: 1px dashed #e4f2e4;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        
+        .preview-label {
+            font-weight: 600;
+            color: #1e4a3b;
+            width: 45%;
+        }
+        
+        .preview-value {
+            color: #2d6a4e;
+            width: 55%;
+            text-align: left;
+        }
+        
+        .department-item {
+            background: #f8faf8;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid #e4f2e4;
+        }
+        
+        .org-chart-placeholder {
+            background: linear-gradient(135deg, #f0f7f0 0%, #ffffff 100%);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 2px dashed #52b788;
+            color: #2d6a4e;
+        }
+        
+        /* PDF Export Container */
+        #pdf-export-container {
+            position: fixed;
+            top: -99999px;
+            left: -99999px;
+            width: 800px;
+            background: white;
+            z-index: 9999;
+            padding: 30px;
+            opacity: 0;
+            pointer-events: none;
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        .pdf-wrapper {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            direction: rtl;
+        }
+        
+        .pdf-cover {
+            background: linear-gradient(135deg, #0e3b2c 0%, #1b5e3f 100%);
+            color: white;
+            padding: 40px 30px;
+            border-radius: 30px;
+            margin-bottom: 30px;
+            border: 4px solid #52b788;
+            text-align: center;
+        }
+        
+        .pdf-section-title {
+            color: #1e4a3b;
+            font-size: 20px;
+            font-weight: 800;
+            margin: 30px 0 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #52b788;
+        }
+        
+        .pdf-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 12px;
+            border: 1px solid #52b788;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .pdf-table th {
+            background: #1e4a3b;
+            color: white;
+            padding: 10px 8px;
+            font-weight: 700;
+            text-align: center;
+            font-size: 12px;
+        }
+        
+        .pdf-table td {
+            padding: 8px;
+            border: 1px solid #e4f2e4;
+            text-align: center;
+            font-size: 11px;
+        }
+        
+        .pdf-footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            background: linear-gradient(135deg, #0e3b2c 0%, #1b5e3f 100%);
+            color: white;
+            border-radius: 15px;
+            border: 2px solid #52b788;
+        }
+        
+        .rating-star {
+            color: #ffc107;
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+        
+        .level-badge {
+            background: #52b788;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="main-header text-center no-print">
+        <div class="container">
+            <span class="company-badge mb-3">تكاليف | حلول أعمال ذكية</span>
+            <h1 class="display-4 fw-bold mt-3" style="color: white;">
+                <i class="fas fa-sitemap me-3"></i>
+                استبيان الهيكل الإداري الحالي
+            </h1>
+            <p class="lead" style="color: white;">خدمة الاستشارات المؤقتة لإعادة الهيكلة - تحليل الهيكل الإداري والتنظيمي للمنشأة</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Tabs -->
+        <ul class="nav nav-tabs-custom nav-fill" id="myTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="data-entry-tab" data-bs-toggle="tab" data-bs-target="#dataEntry" type="button" role="tab">
+                    <i class="fas fa-edit me-2"></i> استبيان المعلومات
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="preview-tab" data-bs-toggle="tab" data-bs-target="#preview" type="button" role="tab">
+                    <i class="fas fa-eye me-2"></i> معاينة التقرير
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- Tab 1: Data Entry -->
+            <div class="tab-pane fade show active" id="dataEntry" role="tabpanel">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-sitemap me-2"></i> استبيان الهيكل الإداري الحالي - إعادة الهيكلة
+                    </div>
+                    <div class="card-body">
+                        <!-- بيانات الشركة -->
+                        <div class="client-info-card">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="client-info-title"><i class="fas fa-building"></i> بيانات المنشأة</div>
+                                    <div class="mb-3"><label class="form-label required-field">اسم المنشأة</label><input type="text" class="form-control" id="companyName" placeholder="أدخل اسم المنشأة"></div>
+                                    <div class="mb-3"><label class="form-label">النشاط الرئيسي</label><input type="text" class="form-control" id="businessActivity" placeholder="مثال: تجارة التجزئة / صناعة / خدمات"></div>
+                                    <div class="mb-3"><label class="form-label">تاريخ التأسيس</label><input type="date" class="form-control" id="establishmentDate"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="client-info-title"><i class="fas fa-address-card"></i> بيانات المسؤول</div>
+                                    <div class="mb-3"><label class="form-label required-field">اسم المسؤول عن الهيكل الإداري</label><input type="text" class="form-control" id="contactPerson" placeholder="أدخل اسم المسؤول"></div>
+                                    <div class="mb-3"><label class="form-label required-field">المسمى الوظيفي</label><input type="text" class="form-control" id="jobTitle" placeholder="مثال: المدير التنفيذي / رئيس قسم الموارد البشرية"></div>
+                                    <div class="mb-3"><label class="form-label required-field">البريد الإلكتروني</label><input type="email" class="form-control" id="clientEmail" placeholder="example@company.com"></div>
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-md-4"><div class="mb-3"><label class="form-label">رقم الهاتف</label><input type="tel" class="form-control" id="clientPhone" placeholder="رقم الهاتف"></div></div>
+                                <div class="col-md-4"><div class="mb-3"><label class="form-label">تاريخ التعبئة</label><input type="date" class="form-control" id="submissionDate" value="2026-03-28"></div></div>
+                                <div class="col-md-4"><div class="mb-3"><label class="form-label">الجهة المستفيدة</label><select class="form-select" id="beneficiary"><option value="إدارة المنشأة">إدارة المنشأة</option><option value="المستثمرون">المستثمرون</option><option value="جهة تمويل">جهة تمويل</option><option value="جهة حكومية">جهة حكومية</option></select></div></div>
+                            </div>
+                        </div>
+
+                        <!-- القسم الأول: معلومات عامة عن الهيكل الإداري -->
+                        <div class="data-entry-section">
+                            <h4 class="mb-4" style="color: #1e4a3b;"><i class="fas fa-chart-simple me-2"></i> القسم الأول: معلومات عامة عن الهيكل الإداري</h4>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3"><label class="form-label">إجمالي عدد الموظفين</label><input type="number" class="form-control" id="totalEmployees" placeholder="عدد الموظفين"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3"><label class="form-label">عدد المستويات الإدارية</label><input type="number" class="form-control" id="managementLevels" placeholder="مثال: 4 مستويات"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3"><label class="form-label">نوع الهيكل الحالي</label><select class="form-select" id="orgStructureType"><option value="">اختر...</option><option value="هرمي (مركزي)">هرمي (مركزي)</option><option value="مسطح (غير مركزي)">مسطح (غير مركزي)</option><option value="مصفوفي (Matrix)">مصفوفي (Matrix)</option><option value="وظيفي">وظيفي</option><option value="شبكي">شبكي</option></select></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3"><label class="form-label">هل يوجد هيكل تنظيمي موثق؟</label><select class="form-select" id="hasDocumentedStructure"><option value="">اختر...</option><option value="نعم، معتمد رسمياً">نعم، معتمد رسمياً</option><option value="نعم، غير معتمد">نعم، غير معتمد</option><option value="لا يوجد">لا يوجد</option></select></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- القسم الثاني: الإدارات والأقسام -->
+                        <div class="data-entry-section">
+                            <h4 class="mb-4" style="color: #1e4a3b;"><i class="fas fa-building-user me-2"></i> القسم الثاني: الإدارات والأقسام</h4>
+                            <div id="departmentsContainer"></div>
+                            <button class="btn btn-custom btn-sm mt-2" onclick="addDepartment()"><i class="fas fa-plus-circle me-1"></i> إضافة إدارة / قسم</button>
+                        </div>
+
+                        <!-- القسم الثالث: آلية صنع القرار -->
+                        <div class="data-entry-section">
+                            <h4 class="mb-4" style="color: #1e4a3b;"><i class="fas fa-gavel me-2"></i> القسم الثالث: آلية صنع القرار</h4>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3"><label class="form-label">آلية اتخاذ القرارات الرئيسية</label><select class="form-select" id="decisionMaking"><option value="">اختر...</option><option value="مركزية (القرار من الإدارة العليا فقط)">مركزية (القرار من الإدارة العليا فقط)</option><option value="لامركزية (تفويض الصلاحيات)">لامركزية (تفويض الصلاحيات)</option><option value="تشاركية (بمشاركة الفرق)">تشاركية (بمشاركة الفرق)</option></select></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3"><label class="form-label">مدى وضوح الصلاحيات والمسؤوليات</label><select class="form-select" id="clarityLevel"><option value="">اختر...</option><option value="واضحة جداً">واضحة جداً</option><option value="واضحة إلى حد ما">واضحة إلى حد ما</option><option value="غير واضحة">غير واضحة</option><option value="لا توجد صلاحيات محددة">لا توجد صلاحيات محددة</option></select></div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="mb-3"><label class="form-label">أبرز التحديات في آلية صنع القرار الحالية</label><textarea class="form-control" id="decisionChallenges" rows="3" placeholder="اذكر التحديات الرئيسية في عملية صنع القرار"></textarea></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- القسم الرابع: التواصل الداخلي -->
+                        <div class="data-entry-section">
+                            <h4 class="mb-4" style="color: #1e4a3b;"><i class="fas fa-comments me-2"></i> القسم الرابع: التواصل الداخلي</h4>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3"><label class="form-label">قنوات التواصل الداخلي المستخدمة</label><div><div class="form-check"><input class="form-check-input" type="checkbox" value="الاجتماعات الدورية" id="channelMeetings"><label class="form-check-label" for="channelMeetings">الاجتماعات الدورية</label></div><div class="form-check"><input class="form-check-input" type="checkbox" value="البريد الإلكتروني" id="channelEmail"><label class="form-check-label" for="channelEmail">البريد الإلكتروني</label></div><div class="form-check"><input class="form-check-input" type="checkbox" value="أنظمة إدارة الأعمال (ERP)" id="channelERP"><label class="form-check-label" for="channelERP">أنظمة إدارة الأعمال (ERP)</label></div><div class="form-check"><input class="form-check-input" type="checkbox" value="تطبيقات المراسلة الفورية" id="channelMessaging"><label class="form-check-label" for="channelMessaging">تطبيقات المراسلة الفورية</label></div><div class="form-check"><input class="form-check-input" type="checkbox" value="التقارير الدورية" id="channelReports"><label class="form-check-label" for="channelReports">التقارير الدورية</label></div></div></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3"><label class="form-label">تقييم فعالية التواصل الداخلي</label><select class="form-select" id="communicationEffectiveness"><option value="">اختر...</option><option value="ممتاز">ممتاز</option><option value="جيد">جيد</option><option value="متوسط">متوسط</option><option value="ضعيف">ضعيف</option></select></div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="mb-3"><label class="form-label">معوقات التواصل الداخلي</label><textarea class="form-control" id="communicationBarriers" rows="3" placeholder="اذكر المعوقات التي تواجه التواصل بين الإدارات"></textarea></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- القسم الخامس: تقييم الأداء والكفاءة -->
+                        <div class="data-entry-section">
+                            <h4 class="mb-4" style="color: #1e4a3b;"><i class="fas fa-chart-line me-2"></i> القسم الخامس: تقييم الأداء والكفاءة</h4>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3"><label class="form-label">هل توجد بطاقة أداء متوازنة (Balanced Scorecard)؟</label><select class="form-select" id="hasBSC"><option value="">اختر...</option><option value="نعم">نعم</option><option value="لا">لا</option><option value="قيد التطوير">قيد التطوير</option></select></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3"><label class="form-label">هل تتم مراجعة الهيكل الإداري دورياً؟</label><select class="form-select" id="reviewPeriod"><option value="">اختر...</option><option value="سنوياً">سنوياً</option><option value="كل 3 سنوات">كل 3 سنوات</option><option value="عند الحاجة فقط">عند الحاجة فقط</option><option value="لا تتم المراجعة">لا تتم المراجعة</option></select></div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="mb-3"><label class="form-label">أبرز نقاط الضعف في الهيكل الإداري الحالي</label><textarea class="form-control" id="weaknesses" rows="3" placeholder="اذكر نقاط الضعف والتحديات الرئيسية"></textarea></div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="mb-3"><label class="form-label">التحديات التي تواجه إعادة الهيكلة (إن وجدت)</label><textarea class="form-control" id="restructuringChallenges" rows="3" placeholder="اذكر التحديات المتوقعة أو الحالية"></textarea></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- القسم السادس: معلومات إضافية -->
+                        <div class="data-entry-section">
+                            <h4 class="mb-4" style="color: #1e4a3b;"><i class="fas fa-info-circle me-2"></i> القسم السادس: معلومات إضافية</h4>
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="mb-3"><label class="form-label">ملاحظات إضافية حول الهيكل الإداري الحالي</label><textarea class="form-control" id="additionalInfo" rows="4" placeholder="أي معلومات إضافية ترى أنها مهمة لفهم الهيكل الإداري الحالي"></textarea></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <button class="btn btn-custom btn-lg" onclick="refreshPreview()"><i class="fas fa-sync-alt me-2"></i> تحديث المعاينة</button>
+                            <button class="btn btn-custom btn-lg mx-2" onclick="resetForm()"><i class="fas fa-undo me-2"></i> إعادة تعيين</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Preview -->
+            <div class="tab-pane fade" id="preview" role="tabpanel">
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-file-alt me-2"></i> معاينة تقرير الهيكل الإداري الحالي</div>
+                    <div class="card-body" id="previewContent"></div>
+                </div>
+                <div class="text-center mb-4 no-print">
+                    <button class="btn btn-excel btn-lg mx-2" onclick="exportToExcel()"><i class="fas fa-file-excel me-2"></i> تصدير (Excel)</button>
+                    <button class="btn btn-pdf btn-lg mx-2" onclick="exportToPDF(event)"><i class="fas fa-file-pdf me-2"></i> تصدير التقرير (PDF)</button>
+                    <button class="btn btn-custom btn-lg mx-2" onclick="window.print()"><i class="fas fa-print me-2"></i> طباعة</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer no-print">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4"><h5 style="color: #52b788;">تكاليف - حلول أعمال ذكية</h5><p style="color: #e4f2e4;">نقدم خدمات استشارات إعادة الهيكلة والتحليل الإداري للشركات.</p></div>
+                <div class="col-md-4 mb-4"><h5 style="color: #52b788;"><i class="fas fa-address-card me-2"></i>معلومات الاتصال</h5><div class="contact-item"><i class="fas fa-map-marker-alt"></i> القاهرة - مصر</div><div class="contact-item"><i class="fas fa-phone-alt"></i><a href="tel:+201044391177" class="footer-links">+20 104 439 1177</a></div><div class="contact-item"><i class="fas fa-envelope"></i><a href="mailto:info@takalief.com" class="footer-links">info@takalief.com</a></div><div class="contact-item"><i class="fas fa-globe"></i><a href="https://www.takalief.com" class="footer-links" target="_blank">www.takalief.com</a></div></div>
+                <div class="col-md-4 mb-4"><h5 style="color: #52b788;"><i class="fas fa-share-alt me-2"></i>تابعنا على</h5><div class="text-center"><a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a><a href="#" class="social-icon"><i class="fab fa-twitter"></i></a><a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a><a href="#" class="social-icon"><i class="fab fa-instagram"></i></a><a href="#" class="social-icon"><i class="fab fa-youtube"></i></a><a href="#" class="social-icon"><i class="fab fa-whatsapp"></i></a></div></div>
+            </div>
+            <hr>
+            <div class="row mt-3"><div class="col-md-6 text-md-start text-center"><p class="mb-0" style="color: #e4f2e4;"><i class="fas fa-copyright me-2" style="color: #52b788;"></i>2026 تكاليف - حلول أعمال ذكية. جميع الحقوق محفوظة</p></div><div class="col-md-6 text-md-end text-center"><a href="#" class="footer-links me-3">سياسة الخصوصية</a><a href="#" class="footer-links me-3">شروط الاستخدام</a><a href="#" class="footer-links">الدعم الفني</a></div></div>
+        </div>
+    </footer>
+
+    <div id="pdf-export-container"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        let departmentCount = 1;
+        
+        // Department management
+        function addDepartment() {
+            departmentCount++;
+            const container = document.getElementById('departmentsContainer');
+            const newDept = document.createElement('div');
+            newDept.className = 'department-item';
+            newDept.id = `dept-${departmentCount}`;
+            newDept.innerHTML = `
+                <div class="row mb-2">
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <input type="text" class="form-control" placeholder="اسم الإدارة / القسم" id="deptName${departmentCount}">
+                            <span class="input-group-text bg-light"><i class="fas fa-building-user"></i></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <input type="text" class="form-control" placeholder="المدير / المسؤول" id="deptManager${departmentCount}">
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-danger btn-sm" onclick="removeDepartment(${departmentCount})"><i class="fas fa-trash"></i> حذف</button>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="input-group mb-2">
+                            <span class="input-group-text bg-light" style="width: 100px;">عدد الموظفين</span>
+                            <input type="number" class="form-control" placeholder="العدد" id="deptEmployees${departmentCount}">
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="input-group mb-2">
+                            <span class="input-group-text bg-light" style="width: 100px;">المهام الرئيسية</span>
+                            <input type="text" class="form-control" placeholder="المهام والمسؤوليات الرئيسية" id="deptTasks${departmentCount}">
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.appendChild(newDept);
+        }
+        
+        function removeDepartment(id) {
+            if (departmentCount > 1) {
+                const element = document.getElementById(`dept-${id}`);
+                if (element) element.remove();
+            } else {
+                alert("لا يمكن حذف القسم الوحيد المتبقي. يمكنك تعديله بدلاً من ذلك.");
+            }
+        }
+        
+        function getCheckboxValues(namePrefix) {
+            const checkboxes = document.querySelectorAll(`[id^="${namePrefix}"]`);
+            const values = [];
+            checkboxes.forEach(cb => {
+                if (cb.checked && cb.value) values.push(cb.value);
+            });
+            return values.length > 0 ? values.join('، ') : 'غير محدد';
+        }
+        
+        function getDepartmentsList() {
+            let html = '';
+            for (let i = 1; i <= departmentCount; i++) {
+                const deptNameElem = document.getElementById(`deptName${i}`);
+                const deptName = deptNameElem ? deptNameElem.value : '';
+                if (deptName) {
+                    html += `<div class="preview-item"><span class="preview-label"><strong>${deptName}</strong></span><span class="preview-value">المدير: ${getFieldValue(`deptManager${i}`)}<br>عدد الموظفين: ${getFieldValue(`deptEmployees${i}`)}<br>المهام: ${getFieldValue(`deptTasks${i}`)}</span></div>`;
+                } else {
+                    html += `<div class="preview-item"><span class="preview-label"><strong>قسم ${i}</strong></span><span class="preview-value">${getFieldValue(`deptManager${i}`, 'بيانات غير مدخلة')}</span></div>`;
+                }
+            }
+            return html || '<div class="preview-item"><span class="preview-label">لا توجد إدارات مضافة</span><span class="preview-value">—</span></div>';
+        }
+        
+        function getFieldValue(id, defaultValue = '—') {
+            const element = document.getElementById(id);
+            return element && element.value.trim() !== '' ? element.value.trim() : defaultValue;
+        }
+        
+        function getSelectText(id, defaultValue = '—') {
+            const select = document.getElementById(id);
+            return select && select.options[select.selectedIndex] && select.options[select.selectedIndex].value !== '' ? select.options[select.selectedIndex].text : defaultValue;
+        }
+        
+        function refreshPreview() {
+            const previewHtml = `
+                <div class="preview-card"><h4 style="color: #1e4a3b;"><i class="fas fa-building me-2"></i>بيانات المنشأة</h4>
+                <div class="preview-item"><span class="preview-label">اسم المنشأة</span><span class="preview-value">${getFieldValue('companyName')}</span></div>
+                <div class="preview-item"><span class="preview-label">النشاط الرئيسي</span><span class="preview-value">${getFieldValue('businessActivity')}</span></div>
+                <div class="preview-item"><span class="preview-label">تاريخ التأسيس</span><span class="preview-value">${getFieldValue('establishmentDate')}</span></div>
+                <div class="preview-item"><span class="preview-label">المسؤول عن الهيكل الإداري</span><span class="preview-value">${getFieldValue('contactPerson')}</span></div>
+                <div class="preview-item"><span class="preview-label">المسمى الوظيفي</span><span class="preview-value">${getFieldValue('jobTitle')}</span></div>
+                <div class="preview-item"><span class="preview-label">البريد الإلكتروني</span><span class="preview-value">${getFieldValue('clientEmail')}</span></div>
+                <div class="preview-item"><span class="preview-label">رقم الهاتف</span><span class="preview-value">${getFieldValue('clientPhone')}</span></div>
+                <div class="preview-item"><span class="preview-label">الجهة المستفيدة</span><span class="preview-value">${getSelectText('beneficiary')}</span></div></div>
+                
+                <div class="preview-card"><h4 style="color: #1e4a3b;"><i class="fas fa-chart-simple me-2"></i>معلومات عامة عن الهيكل الإداري</h4>
+                <div class="preview-item"><span class="preview-label">إجمالي عدد الموظفين</span><span class="preview-value">${getFieldValue('totalEmployees')}</span></div>
+                <div class="preview-item"><span class="preview-label">عدد المستويات الإدارية</span><span class="preview-value">${getFieldValue('managementLevels')}</span></div>
+                <div class="preview-item"><span class="preview-label">نوع الهيكل الحالي</span><span class="preview-value">${getSelectText('orgStructureType')}</span></div>
+                <div class="preview-item"><span class="preview-label">هل يوجد هيكل تنظيمي موثق؟</span><span class="preview-value">${getSelectText('hasDocumentedStructure')}</span></div></div>
+                
+                <div class="preview-card"><h4 style="color: #1e4a3b;"><i class="fas fa-building-user me-2"></i>الإدارات والأقسام</h4>${getDepartmentsList()}</div>
+                
+                <div class="preview-card"><h4 style="color: #1e4a3b;"><i class="fas fa-gavel me-2"></i>آلية صنع القرار</h4>
+                <div class="preview-item"><span class="preview-label">آلية اتخاذ القرارات</span><span class="preview-value">${getSelectText('decisionMaking')}</span></div>
+                <div class="preview-item"><span class="preview-label">مدى وضوح الصلاحيات</span><span class="preview-value">${getSelectText('clarityLevel')}</span></div>
+                <div class="preview-item"><span class="preview-label">أبرز التحديات</span><span class="preview-value">${getFieldValue('decisionChallenges')}</span></div></div>
+                
+                <div class="preview-card"><h4 style="color: #1e4a3b;"><i class="fas fa-comments me-2"></i>التواصل الداخلي</h4>
+                <div class="preview-item"><span class="preview-label">قنوات التواصل المستخدمة</span><span class="preview-value">${getCheckboxValues('channel')}</span></div>
+                <div class="preview-item"><span class="preview-label">فعالية التواصل</span><span class="preview-value">${getSelectText('communicationEffectiveness')}</span></div>
+                <div class="preview-item"><span class="preview-label">معوقات التواصل</span><span class="preview-value">${getFieldValue('communicationBarriers')}</span></div></div>
+                
+                <div class="preview-card"><h4 style="color: #1e4a3b;"><i class="fas fa-chart-line me-2"></i>تقييم الأداء والكفاءة</h4>
+                <div class="preview-item"><span class="preview-label">وجود بطاقة أداء متوازنة</span><span class="preview-value">${getSelectText('hasBSC')}</span></div>
+                <div class="preview-item"><span class="preview-label">مراجعة الهيكل الإداري</span><span class="preview-value">${getSelectText('reviewPeriod')}</span></div>
+                <div class="preview-item"><span class="preview-label">نقاط الضعف في الهيكل الحالي</span><span class="preview-value">${getFieldValue('weaknesses')}</span></div>
+                <div class="preview-item"><span class="preview-label">تحديات إعادة الهيكلة</span><span class="preview-value">${getFieldValue('restructuringChallenges')}</span></div></div>
+                
+                <div class="preview-card"><h4 style="color: #1e4a3b;"><i class="fas fa-info-circle me-2"></i>معلومات إضافية</h4>
+                <div class="preview-item"><span class="preview-label">ملاحظات إضافية</span><span class="preview-value">${getFieldValue('additionalInfo')}</span></div></div>
+                
+                <div class="preview-card text-center"><hr><p style="color: #1e4a3b; font-weight: 600;"><i class="fas fa-check-circle me-2"></i>تم تعبئة استبيان الهيكل الإداري الحالي بنجاح</p><p class="text-muted small">تاريخ الإصدار: ${new Date().toLocaleDateString('ar-EG')}</p></div>
+            `;
+            document.getElementById('previewContent').innerHTML = previewHtml;
+        }
+        
+        function resetForm() { 
+            if(confirm('هل أنت متأكد من إعادة تعيين جميع البيانات؟')) location.reload(); 
+        }
+        
+        function exportToExcel() {
+            const companyName = getFieldValue('companyName', 'منشأة');
+            const excelData = [
+                ['استبيان الهيكل الإداري الحالي - تكاليف', 'خدمة الاستشارات المؤقتة لإعادة الهيكلة'],
+                ['تاريخ التقرير', new Date().toLocaleDateString('ar-EG')],
+                ['اسم المنشأة', companyName],
+                ['المسؤول', getFieldValue('contactPerson')],
+                [],
+                ['1. بيانات المنشأة'],
+                ['اسم المنشأة', getFieldValue('companyName')],
+                ['النشاط الرئيسي', getFieldValue('businessActivity')],
+                ['تاريخ التأسيس', getFieldValue('establishmentDate')],
+                ['المسؤول عن الهيكل الإداري', getFieldValue('contactPerson')],
+                ['المسمى الوظيفي', getFieldValue('jobTitle')],
+                ['البريد الإلكتروني', getFieldValue('clientEmail')],
+                ['رقم الهاتف', getFieldValue('clientPhone')],
+                [],
+                ['2. معلومات عامة'],
+                ['إجمالي عدد الموظفين', getFieldValue('totalEmployees')],
+                ['عدد المستويات الإدارية', getFieldValue('managementLevels')],
+                ['نوع الهيكل الحالي', getSelectText('orgStructureType')],
+                ['وجود هيكل تنظيمي موثق', getSelectText('hasDocumentedStructure')],
+                [],
+                ['3. الإدارات والأقسام'],
+                ['اسم الإدارة', 'المدير', 'عدد الموظفين', 'المهام الرئيسية']
+            ];
+            for (let i = 1; i <= departmentCount; i++) {
+                const deptName = document.getElementById(`deptName${i}`) ? document.getElementById(`deptName${i}`).value : '';
+                if (deptName) {
+                    excelData.push([deptName, getFieldValue(`deptManager${i}`), getFieldValue(`deptEmployees${i}`), getFieldValue(`deptTasks${i}`)]);
+                }
+            }
+            excelData.push([], ['4. آلية صنع القرار'], ['آلية اتخاذ القرارات', getSelectText('decisionMaking')], ['مدى وضوح الصلاحيات', getSelectText('clarityLevel')], ['أبرز التحديات', getFieldValue('decisionChallenges')]);
+            excelData.push([], ['5. التواصل الداخلي'], ['قنوات التواصل', getCheckboxValues('channel')], ['فعالية التواصل', getSelectText('communicationEffectiveness')], ['معوقات التواصل', getFieldValue('communicationBarriers')]);
+            excelData.push([], ['6. تقييم الأداء'], ['وجود بطاقة أداء متوازنة', getSelectText('hasBSC')], ['مراجعة الهيكل الإداري', getSelectText('reviewPeriod')], ['نقاط الضعف', getFieldValue('weaknesses')], ['تحديات إعادة الهيكلة', getFieldValue('restructuringChallenges')]);
+            excelData.push([], ['7. معلومات إضافية'], ['ملاحظات', getFieldValue('additionalInfo')], [], ['للتواصل: info@takalief.com | +20 104 439 1177'], ['www.takalief.com']);
+            
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(excelData);
+            XLSX.utils.book_append_sheet(wb, ws, 'الهيكل_الإداري');
+            XLSX.writeFile(wb, `Org_Structure_${companyName.replace(/\s/g, '_')}_${new Date().toISOString().slice(0,10)}.xlsx`);
+            alert('تم تصدير استبيان Excel بنجاح!');
+        }
+        
+        async function exportToPDF(event) {
+            try {
+                const exportBtn = event.target;
+                const originalText = exportBtn.innerHTML;
+                exportBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> جاري إعداد التقرير...';
+                exportBtn.disabled = true;
+                
+                const pdfContainer = document.getElementById('pdf-export-container');
+                pdfContainer.innerHTML = '';
+                pdfContainer.style.opacity = '1';
+                pdfContainer.style.position = 'absolute';
+                pdfContainer.style.top = '0';
+                pdfContainer.style.left = '0';
+                pdfContainer.style.zIndex = '9999';
+                
+                const companyName = getFieldValue('companyName', 'غير محدد');
+                const contactPerson = getFieldValue('contactPerson', 'غير محدد');
+                const currentDate = new Date().toLocaleDateString('ar-EG');
+                
+                let deptRows = '';
+                for (let i = 1; i <= departmentCount; i++) {
+                    const deptName = document.getElementById(`deptName${i}`) ? document.getElementById(`deptName${i}`).value : '';
+                    if (deptName) {
+                        deptRows += `<tr><td>${deptName}</td><td>${getFieldValue(`deptManager${i}`)}</td><td>${getFieldValue(`deptEmployees${i}`)}</td><td>${getFieldValue(`deptTasks${i}`)}</td></tr>`;
+                    }
+                }
+                
+                const pdfWrapper = document.createElement('div');
+                pdfWrapper.className = 'pdf-wrapper';
+                pdfWrapper.innerHTML = `
+                    <div class="pdf-cover">
+                        <h1>استبيان الهيكل الإداري الحالي</h1>
+                        <h3>خدمة الاستشارات المؤقتة لإعادة الهيكلة</h3>
+                        <div style="background: rgba(255,255,255,0.1); border-radius: 15px; padding: 20px; margin-top: 30px; border: 2px solid #52b788;">
+                            <p style="font-size: 18px;"><i class="fas fa-building me-2"></i>المنشأة: ${companyName}</p>
+                            <p style="font-size: 16px;"><i class="fas fa-user me-2"></i>المسؤول: ${contactPerson}</p>
+                            <p style="font-size: 16px;"><i class="fas fa-calendar me-2"></i>تاريخ التقرير: ${currentDate}</p>
+                        </div>
+                    </div>
+                    <div style="page-break-before: always;">
+                        <h2 class="pdf-section-title">بيانات المنشأة</h2>
+                        <table class="pdf-table"><tr><th style="width: 35%;">البيان</th><th>القيمة</th></tr>
+                        <tr><td><strong>اسم المنشأة</strong></td><td>${getFieldValue('companyName')}</td></tr>
+                        <tr><td><strong>النشاط الرئيسي</strong></td><td>${getFieldValue('businessActivity')}</td></tr>
+                        <tr><td><strong>تاريخ التأسيس</strong></td><td>${getFieldValue('establishmentDate')}</td></tr>
+                        <tr><td><strong>المسؤول عن الهيكل الإداري</strong></td><td>${getFieldValue('contactPerson')}</td></tr>
+                        <tr><td><strong>المسمى الوظيفي</strong></td><td>${getFieldValue('jobTitle')}</td></tr>
+                        <tr><td><strong>البريد الإلكتروني</strong></td><td>${getFieldValue('clientEmail')}</td></tr>
+                        <tr><td><strong>رقم الهاتف</strong></td><td>${getFieldValue('clientPhone')}</td></tr>
+                        <tr><td><strong>الجهة المستفيدة</strong></td><td>${getSelectText('beneficiary')}</td></tr></table>
+                        
+                        <h2 class="pdf-section-title">معلومات عامة عن الهيكل الإداري</h2>
+                        <table class="pdf-table"><tr><th style="width: 35%;">البيان</th><th>القيمة</th></tr>
+                        <tr><td>إجمالي عدد الموظفين</td><td>${getFieldValue('totalEmployees')}</td></tr>
+                        <tr><td>عدد المستويات الإدارية</td><td>${getFieldValue('managementLevels')}</td></tr>
+                        <tr><td>نوع الهيكل الحالي</td><td>${getSelectText('orgStructureType')}</td></tr>
+                        <tr><td>وجود هيكل تنظيمي موثق</td><td>${getSelectText('hasDocumentedStructure')}</td></tr></table>
+                        
+                        <h2 class="pdf-section-title">الإدارات والأقسام</h2>
+                        <table class="pdf-table"><tr><th>اسم الإدارة</th><th>المدير</th><th>عدد الموظفين</th><th>المهام الرئيسية</th></tr>${deptRows || '<tr><td colspan="4" style="text-align:center;">لا توجد بيانات</td></tr>'}</table>
+                        
+                        <h2 class="pdf-section-title">آلية صنع القرار</h2>
+                        <table class="pdf-table"><tr><th style="width: 35%;">البيان</th><th>القيمة</th></tr>
+                        <tr><td>آلية اتخاذ القرارات</td><td>${getSelectText('decisionMaking')}</td></tr>
+                        <tr><td>مدى وضوح الصلاحيات</td><td>${getSelectText('clarityLevel')}</td></tr>
+                        <tr><td>أبرز التحديات</td><td>${getFieldValue('decisionChallenges')}</td></tr></table>
+                        
+                        <h2 class="pdf-section-title">التواصل الداخلي</h2>
+                        <table class="pdf-table"><tr><th style="width: 35%;">البيان</th><th>القيمة</th></tr>
+                        <tr><td>قنوات التواصل المستخدمة</td><td>${getCheckboxValues('channel')}</td></tr>
+                        <tr><td>فعالية التواصل</td><td>${getSelectText('communicationEffectiveness')}</td></tr>
+                        <tr><td>معوقات التواصل</td><td>${getFieldValue('communicationBarriers')}</td></tr></table>
+                        
+                        <h2 class="pdf-section-title">تقييم الأداء والكفاءة</h2>
+                        <table class="pdf-table"><tr><th style="width: 35%;">البيان</th><th>القيمة</th></tr>
+                        <tr><td>وجود بطاقة أداء متوازنة</td><td>${getSelectText('hasBSC')}</td></tr>
+                        <tr><td>مراجعة الهيكل الإداري</td><td>${getSelectText('reviewPeriod')}</td></tr>
+                        <tr><td>نقاط الضعف في الهيكل الحالي</td><td>${getFieldValue('weaknesses')}</td></tr>
+                        <tr><td>تحديات إعادة الهيكلة</td><td>${getFieldValue('restructuringChallenges')}</td></tr></table>
+                        
+                        <h2 class="pdf-section-title">معلومات إضافية</h2>
+                        <table class="pdf-table"><tr><th style="width: 35%;">البيان</th><th>القيمة</th></tr>
+                        <tr><td>ملاحظات إضافية</td><td>${getFieldValue('additionalInfo')}</td></tr></table>
+                    </div>
+                    <div style="page-break-before: always; margin-top: 40px;">
+                        <div class="pdf-footer">
+                            <div style="font-size: 20px; font-weight: 700; color: #52b788;">تكاليف - حلول أعمال ذكية</div>
+                            <div>القاهرة - مصر | +20 104 439 1177 | info@takalief.com</div>
+                            <hr style="width: 150px; margin: 15px auto; border: 1px solid #52b788;">
+                            <p>تم تعبئة هذا الاستبيان لتقييم الهيكل الإداري الحالي للمنشأة</p>
+                            <p>تاريخ الإصدار: ${currentDate}</p>
+                            <p style="margin-top: 20px;">توقيع المسؤول: _________________________</p>
+                            <p>جميع الحقوق محفوظة © 2026</p>
+                        </div>
+                    </div>
+                `;
+                
+                pdfContainer.appendChild(pdfWrapper);
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                const canvas = await html2canvas(pdfContainer, { scale: 2, backgroundColor: '#ffffff', logging: false });
+                const { jsPDF } = window.jspdf;
+                const imgData = canvas.toDataURL('image/png');
+                const imgWidth = 210;
+                const pageHeight = 297;
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                let heightLeft = imgHeight;
+                let position = 0;
+                
+                const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+                pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight, undefined, 'FAST');
+                heightLeft -= pageHeight;
+                while (heightLeft > 0) {
+                    position = heightLeft - imgHeight;
+                    pdf.addPage();
+                    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight, undefined, 'FAST');
+                    heightLeft -= pageHeight;
+                }
+                
+                pdf.save(`Org_Structure_${companyName.replace(/[^\u0600-\u06FFa-zA-Z0-9]/g, '_')}_${new Date().toISOString().slice(0,10)}.pdf`);
+                
+                pdfContainer.innerHTML = '';
+                pdfContainer.style.opacity = '0';
+                pdfContainer.style.position = 'fixed';
+                pdfContainer.style.top = '-99999px';
+                
+                exportBtn.innerHTML = originalText;
+                exportBtn.disabled = false;
+                alert('تم تصدير استبيان PDF بنجاح!');
+            } catch (error) {
+                alert('حدث خطأ: ' + error.message);
+                const exportBtn = event.target;
+                exportBtn.innerHTML = '<i class="fas fa-file-pdf me-2"></i> تصدير التقرير (PDF)';
+                exportBtn.disabled = false;
+            }
+        }
+        
+        function init() {
+            // Initialize first department
+            const container = document.getElementById('departmentsContainer');
+            container.innerHTML = '';
+            const firstDept = document.createElement('div');
+            firstDept.className = 'department-item';
+            firstDept.id = 'dept-1';
+            firstDept.innerHTML = `
+                <div class="row mb-2">
+                    <div class="col-md-6"><div class="input-group"><input type="text" class="form-control" placeholder="اسم الإدارة / القسم" id="deptName1"><span class="input-group-text bg-light"><i class="fas fa-building-user"></i></span></div></div>
+                    <div class="col-md-4"><input type="text" class="form-control" placeholder="المدير / المسؤول" id="deptManager1"></div>
+                    <div class="col-md-2"><button class="btn btn-danger btn-sm" onclick="removeDepartment(1)" style="display:none;"><i class="fas fa-trash"></i> حذف</button></div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4"><div class="input-group mb-2"><span class="input-group-text bg-light" style="width: 100px;">عدد الموظفين</span><input type="number" class="form-control" placeholder="العدد" id="deptEmployees1"></div></div>
+                    <div class="col-md-8"><div class="input-group mb-2"><span class="input-group-text bg-light" style="width: 100px;">المهام الرئيسية</span><input type="text" class="form-control" placeholder="المهام والمسؤوليات الرئيسية" id="deptTasks1"></div></div>
+                </div>
+            `;
+            container.appendChild(firstDept);
+            departmentCount = 1;
+            refreshPreview();
+        }
+        
+        window.onload = function() {
+            init();
+            // Set default date
+            const today = new Date().toISOString().split('T')[0];
+            if (document.getElementById('submissionDate')) document.getElementById('submissionDate').value = today;
+        };
+    </script>
+</body>
+</html>
